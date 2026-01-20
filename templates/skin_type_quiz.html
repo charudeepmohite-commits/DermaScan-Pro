@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skin Type Quiz - DermaScan Pro</title>
+  <style>
+    :root {
+      --bg: oklch(99% 0.01 210);
+      --fg: oklch(22% 0.03 240);
+      --card: oklch(99.5% 0.005 210);
+      --muted: oklch(96.5% 0.015 220);
+      --border: oklch(92% 0.01 220);
+      --primary: oklch(70% 0.12 210);
+      --primary-fg: oklch(99% 0.01 210);
+      --secondary: oklch(75% 0.12 150);
+      --radius: 16px;
+      --shadow: 0 20px 60px rgba(0,0,0,0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(17% 0.02 240);
+        --fg: oklch(98% 0.01 240);
+        --card: oklch(20% 0.02 240 / 0.9);
+        --muted: oklch(24% 0.02 240);
+        --border: color-mix(in oklab, white 12%, transparent);
+        --primary: oklch(78% 0.13 210);
+        --primary-fg: oklch(16% 0.02 240);
+        --shadow: 0 20px 60px rgba(0,0,0,0.3);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent),
+        radial-gradient(1000px 500px at 90% 20%, color-mix(in oklab, var(--secondary) 8%, transparent), transparent),
+        var(--bg);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+    .header { backdrop-filter: blur(20px); background: color-mix(in oklab, var(--bg) 80%, transparent); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; display: grid; place-items: center; font-size: 20px; color: white; box-shadow: var(--shadow); }
+    .logo-text { font-size: 18px; font-weight: 800; }
+    .nav-links { display: flex; gap: 20px; }
+    .nav-link { text-decoration: none; color: var(--fg); font-weight: 500; transition: color 0.2s ease; }
+    .nav-link:hover { color: var(--primary); }
+
+    .main { padding: 40px 0 80px; }
+    .page-header { text-align: center; margin-bottom: 60px; }
+    .page-header h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; margin-bottom: 16px; letter-spacing: -0.02em; }
+    .page-header p { font-size: 18px; opacity: 0.8; max-width: 600px; margin: 0 auto; }
+
+    .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 40px; backdrop-filter: blur(20px); box-shadow: var(--shadow); animation: slideUp 0.6s ease; margin-bottom: 40px; }
+
+    .progress-container { margin-bottom: 40px; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .progress-text { font-size: 14px; font-weight: 600; color: var(--primary); }
+    .progress-bar-container { width: 100%; height: 8px; background: var(--muted); border-radius: 4px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+
+    .question { margin-bottom: 32px; }
+    .question-number { display: inline-block; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; width: 32px; height: 32px; border-radius: 50%; text-align: center; line-height: 32px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+    .question h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; color: var(--fg); }
+
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option { position: relative; cursor: pointer; }
+    .option input[type="radio"] { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .option label { display: block; padding: 16px 20px; background: var(--muted); border: 2px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.3s ease; font-weight: 500; }
+    .option input[type="radio"]:checked + label { background: color-mix(in oklab, var(--primary) 10%, transparent); border-color: var(--primary); color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .option:hover label { border-color: color-mix(in oklab, var(--primary) 60%, var(--border)); transform: translateY(-1px); }
+
+    .quiz-navigation { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .btn { padding: 12px 24px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; box-shadow: var(--shadow); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 25px 70px color-mix(in oklab, var(--primary) 40%, transparent); }
+    .btn-secondary { background: var(--muted); border: 1px solid var(--border); color: var(--fg); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .loading { text-align: center; padding: 60px 20px; }
+    .loading-spinner { width: 48px; height: 48px; border: 4px solid var(--muted); border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 24px; }
+
+    @keyframes slideUp { from {opacity: 0; transform: translateY(30px);} to {opacity: 1; transform: translateY(0);} }
+    @keyframes spin { to {transform: rotate(360deg);} }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .quiz-card { padding: 24px; }
+      .question h2 { font-size: 20px; }
+      .quiz-navigation { flex-direction: column; gap: 16px; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">
+          <div class="logo-icon">🩺</div>
+          <div class="logo-text">DermaScan Pro</div>
+        </a>
+        <div class="nav-links">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/disease-detection" class="nav-link">Disease Detection</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="page-header">
+        <h1>🧴 Skin Type Quiz</h1>
+        <p>Answer a few questions to discover your skin type and get personalized skincare recommendations.</p>
+      </div>
+
+      <div class="quiz-card">
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="progress-text" id="progressText">Question 1 of {{ questions|length }}</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="quiz-navigation">
+          <button type="button" class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">
+            ← Previous
+          </button>
+          <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+            Next →
+          </button>
+          <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitQuiz()" style="display: none;" disabled>
+            View Results ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const questions = {{ questions|tojson }};
+    let currentQuestion = 0;
+    let responses = {};
+
+    function renderQuestion() {
+      const question = questions[currentQuestion];
+      const container = document.getElementById('quizContainer');
+      
+      container.innerHTML = `
+        <div class="question">
+          <span class="question-number">${currentQuestion + 1}</span>
+          <h2>${question.question}</h2>
+          <div class="options">
+            ${question.options.map((option, index) => `
+              <div class="option">
+                <input type="radio" 
+                       id="q${question.id}_opt${index}" 
+                       name="question${question.id}" 
+                       value="${option.value}"
+                       ${responses[question.id] === option.value ? 'checked' : ''}
+                       onchange="handleOptionChange(${question.id}, '${option.value}')">
+                <label for="q${question.id}_opt${index}">${option.text}</label>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      updateProgress();
+      updateNavigationButtons();
+    }
+
+    function handleOptionChange(questionId, value) {
+      responses[questionId] = value;
+      updateNavigationButtons();
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+      document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+    }
+
+    function updateNavigationButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      // Show/hide previous button
+      prevBtn.style.display = currentQuestion > 0 ? 'flex' : 'none';
+      
+      // Check if current question is answered
+      const currentQuestionId = questions[currentQuestion].id;
+      const isAnswered = responses.hasOwnProperty(currentQuestionId);
+      
+      if (currentQuestion === questions.length - 1) {
+        // Last question
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'flex';
+        submitBtn.disabled = !isAnswered;
+      } else {
+        // Not last question
+        nextBtn.style.display = 'flex';
+        submitBtn.style.display = 'none';
+        nextBtn.disabled = !isAnswered;
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      }
+    }
+
+    function previousQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+      }
+    }
+
+    async function submitQuiz() {
+      // Check if all questions are answered
+      if (Object.keys(responses).length !== questions.length) {
+        alert('Please answer all questions before submitting.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<div class="loading-spinner"></div> Analyzing...';
+
+      try {
+        const response = await fetch('/analyze-skin-type', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(responses)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          window.location.href = '/skin-type-results';
+        } else {
+          alert('Error analyzing results. Please try again.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'View Results ✨';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error submitting quiz. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'View Results ✨';
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>

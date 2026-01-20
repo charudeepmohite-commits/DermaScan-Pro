@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skin Disease Detection - DermaScan Pro </title>
+  <style>
+    :root {
+      --bg: oklch(99% 0.01 210);
+      --fg: oklch(22% 0.03 240);
+      --card: oklch(99.5% 0.005 210);
+      --muted: oklch(96.5% 0.015 220);
+      --border: oklch(92% 0.01 220);
+      --primary: oklch(70% 0.12 210);
+      --primary-fg: oklch(99% 0.01 210);
+      --secondary: oklch(75% 0.12 150);
+      --warning: oklch(78% 0.14 85);
+      --error: oklch(65% 0.15 25);
+      --success: oklch(70% 0.12 140);
+      --radius: 16px;
+      --shadow: 0 20px 60px rgba(0,0,0,0.08);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(17% 0.02 240);
+        --fg: oklch(98% 0.01 240);
+        --card: oklch(20% 0.02 240 / 0.9);
+        --muted: oklch(24% 0.02 240);
+        --border: color-mix(in oklab, white 12%, transparent);
+        --primary: oklch(78% 0.13 210);
+        --primary-fg: oklch(16% 0.02 240);
+        --shadow: 0 20px 60px rgba(0,0,0,0.3);
+      }
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent),
+        radial-gradient(1000px 500px at 90% 20%, color-mix(in oklab, var(--secondary) 8%, transparent), transparent),
+        var(--bg);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+    }
+
+    /* Header */
+    .header {
+      backdrop-filter: blur(20px);
+      background: color-mix(in oklab, var(--bg) 80%, transparent);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    
+    .logo-text {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 40px 0 80px;
+    }
+    
+    .page-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    
+    .page-header h1 {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    
+    .page-header p {
+      font-size: 18px;
+      opacity: 0.8;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 968px) {
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Upload Card */
+    .upload-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      animation: slideUp 0.6s ease;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .card-header {
+      margin-bottom: 32px;
+    }
+    
+    .card-header h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .card-header p {
+      opacity: 0.7;
+      font-size: 14px;
+    }
+
+    /* Upload Steps */
+    .upload-section {
+      margin-bottom: 24px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      border: 3px dashed color-mix(in oklab, var(--primary) 40%, var(--border));
+      background: color-mix(in oklab, var(--primary) 5%, transparent);
+      padding: 40px 20px;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 24px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .dropzone:hover {
+      border-color: var(--primary);
+      background: color-mix(in oklab, var(--primary) 10%, transparent);
+      transform: translateY(-2px);
+    }
+    
+    .dropzone.dragover {
+      border-color: var(--secondary);
+      background: color-mix(in oklab, var(--secondary) 10%, transparent);
+      transform: scale(1.02);
+    }
+    
+    .dropzone input[type="file"] { 
+      position: absolute; 
+      inset: 0; 
+      opacity: 0; 
+      cursor: pointer; 
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+    
+    .dropzone-content {
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .dropzone-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+    }
+    
+    .dropzone h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+    
+    .dropzone p {
+      opacity: 0.7;
+      margin-bottom: 16px;
+    }
+    
+    .file-info {
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
+    /* File Preview */
+    .preview-section {
+      display: none;
+      margin-bottom: 24px;
+      padding: 20px;
+      background: color-mix(in oklab, var(--secondary) 8%, transparent);
+      border: 1px solid color-mix(in oklab, var(--secondary) 25%, var(--border));
+      border-radius: 16px;
+    }
+
+    .preview-section.show {
+      display: block;
+      animation: slideUp 0.4s ease;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .preview-header h3 {
+      color: var(--secondary);
+      font-size: 18px;
+    }
+
+    .change-file-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .change-file-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preview-container {
+      text-align: center;
+    }
+
+    .preview-image {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .file-details {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    /* Submit Button */
+    .analyze-section {
+      margin-top: 24px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 25px 70px color-mix(in oklab, var(--primary) 40%, transparent);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .submit-btn .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+
+    .submit-btn.loading .loading-spinner {
+      display: inline-block;
+    }
+
+    .submit-btn.loading {
+      pointer-events: none;
+    }
+
+    /* Results Card */
+    .results-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      animation: slideUp 0.6s ease 0.2s both;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .result-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: white;
+    }
+
+    .prediction-result {
+      background: linear-gradient(135deg, 
+        color-mix(in oklab, var(--secondary) 10%, transparent),
+        color-mix(in oklab, var(--primary) 10%, transparent));
+      border: 1px solid color-mix(in oklab, var(--secondary) 30%, var(--border));
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .prediction-result h3 {
+      font-size: 22px;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .confidence-meter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .confidence-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--muted);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--warning), var(--secondary));
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .confidence-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .uploaded-image {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .ai-recommendations {
+      margin-top: 24px;
+      padding: 24px;
+      background: color-mix(in oklab, var(--primary) 5%, transparent);
+      border: 1px solid color-mix(in oklab, var(--primary) 20%, var(--border));
+      border-radius: 16px;
+    }
+
+    .ai-recommendations h4 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .recommendations-content {
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .recommendations-content h1,
+    .recommendations-content h2,
+    .recommendations-content h3,
+    .recommendations-content h4,
+    .recommendations-content h5 {
+      margin-top: 20px;
+      margin-bottom: 12px;
+      color: var(--primary);
+      font-size: 16px;
+    }
+
+    .recommendations-content h1 { font-size: 20px; }
+    .recommendations-content h2 { font-size: 18px; }
+
+    .recommendations-content ul,
+    .recommendations-content ol {
+      margin-left: 20px;
+      margin-bottom: 16px;
+    }
+
+    .recommendations-content li {
+      margin-bottom: 8px;
+    }
+
+    .recommendations-content p {
+      margin-bottom: 12px;
+    }
+
+    .recommendations-content strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* AI Status Messages */
+    .ai-error {
+      margin-top: 24px;
+      padding: 20px;
+      background: color-mix(in oklab, var(--error) 8%, transparent);
+      border: 1px solid color-mix(in oklab, var(--error) 25%, var(--border));
+      border-radius: 12px;
+      color: color-mix(in oklab, var(--error) 80%, var(--fg));
+    }
+
+    .ai-error h4 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-unavailable {
+      margin-top: 24px;
+      padding: 20px;
+      background: color-mix(in oklab, var(--warning) 8%, transparent);
+      border: 1px solid color-mix(in oklab, var(--warning) 25%, var(--border));
+      border-radius: 12px;
+      color: color-mix(in oklab, var(--warning) 80%, var(--fg));
+    }
+
+    .ai-unavailable h4 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .confidence-display {
+      display: inline-block;
+      background: color-mix(in oklab, var(--primary) 10%, transparent);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    /* Error/Warning Messages */
+    .alert {
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-error {
+      background: color-mix(in oklab, var(--error) 10%, transparent);
+      border: 1px solid color-mix(in oklab, var(--error) 30%, var(--border));
+      color: color-mix(in oklab, var(--error) 80%, var(--fg));
+    }
+
+    .alert-warning {
+      background: color-mix(in oklab, var(--warning) 10%, transparent);
+      border: 1px solid color-mix(in oklab, var(--warning) 30%, var(--border));
+      color: color-mix(in oklab, var(--warning) 80%, var(--fg));
+    }
+
+    .disclaimer {
+      background: color-mix(in oklab, var(--warning) 8%, transparent);
+      border: 1px solid color-mix(in oklab, var(--warning) 25%, var(--border));
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .disclaimer strong {
+      color: var(--warning);
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      
+      .dropzone {
+        padding: 30px 15px;
+        min-height: 160px;
+      }
+      
+      .dropzone-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+      }
+      
+      .upload-card,
+      .results-card {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">
+          <div class="logo-icon">🩺</div>
+          <div class="logo-text">DermaScan Pro</div>
+        </a>
+        <div class="nav-links">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/skin-type-quiz" class="nav-link">Skin Type Quiz</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="page-header">
+        <h1>🔍 Skin Disease Detection</h1>
+        <p>Upload a clear photo of the skin area you'd like to analyze. Our AI will provide instant analysis and personalized recommendations.</p>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-error">
+        <span>⚠️</span>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <div class="analysis-grid">
+        <div class="upload-card">
+          <div class="card-header">
+            <h2>Upload Your Image</h2>
+            <p>Select a clear, well-lit photo of the affected skin area</p>
+          </div>
+
+          <!-- Upload Section -->
+          <div class="upload-section">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="image/*" required>
+              <div class="dropzone-content">
+                <div class="dropzone-icon">📷</div>
+                <h3>Click to upload or drag & drop</h3>
+                <p>Choose a skin image for analysis</p>
+                <div class="file-info">PNG, JPG, JPEG up to 10MB</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview Section -->
+          <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+              <h3>📸 Image Preview</h3>
+              <button type="button" class="change-file-btn" onclick="changeFile()">Change File</button>
+            </div>
+            <div class="preview-container">
+              <img id="previewImage" class="preview-image" alt="Preview">
+              <div class="file-details" id="fileDetails"></div>
+            </div>
+          </div>
+
+          <!-- Analyze Section -->
+          <div class="analyze-section">
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+              <input type="file" name="file" id="hiddenFileInput" style="display: none;">
+              <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                <span class="loading-spinner"></span>
+                🔍 Analyze Image
+              </button>
+            </form>
+          </div>
+
+          <div class="disclaimer">
+            <strong>⚠️ Medical Disclaimer:</strong> This tool provides AI-assisted preliminary assessment for educational purposes only. It is not a substitute for professional medical diagnosis or treatment. Always consult with a qualified healthcare provider for proper diagnosis and treatment.
+          </div>
+        </div>
+
+        <div class="results-card">
+          {% if prediction %}
+          <div class="result-header">
+            <div class="result-icon">🎯</div>
+            <div>
+              <h2>Analysis Results</h2>
+              <p>AI-powered skin condition assessment</p>
+            </div>
+          </div>
+
+          <div class="prediction-result">
+            <h3>Detected Condition: {{ prediction }}
+              {% if confidence %}
+              <span class="confidence-display">{{ "%.1f"|format(confidence) }}% confidence</span>
+              {% endif %}
+            </h3>
+            {% if confidence %}
+            <div class="confidence-meter">
+              <span>Confidence:</span>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width: {{ confidence }}%"></div>
+              </div>
+              <span class="confidence-text">{{ "%.1f"|format(confidence) }}%</span>
+            </div>
+            {% endif %}
+          </div>
+
+          {% if img_path %}
+          <img src="{{ img_path }}" alt="Uploaded Image" class="uploaded-image">
+          {% endif %}
+
+          <!-- AI Recommendations Section -->
+          {% if ai_recommendations %}
+            {% if ai_recommendations.status == 'success' %}
+            <div class="ai-recommendations">
+              <h4>🤖 AI Treatment Recommendations</h4>
+              {% if ai_recommendations.disease_name %}
+              <p style="margin-bottom: 16px; opacity: 0.8; font-size: 14px;">
+                <strong>Condition:</strong> {{ ai_recommendations.disease_name }}
+                {% if ai_recommendations.confidence %}
+                | <strong>Detection Confidence:</strong> {{ "%.1f"|format(ai_recommendations.confidence) }}%
+                {% endif %}
+              </p>
+              {% endif %}
+              <div class="recommendations-content">
+                {{ ai_recommendations.formatted_content|safe }}
+              </div>
+            </div>
+            {% elif ai_recommendations.status == 'fallback' %}
+            <div class="ai-recommendations">
+              <h4>🏥 Medical Guidance</h4>
+              <div class="recommendations-content">
+                {{ ai_recommendations.formatted_content|safe }}
+              </div>
+            </div>
+            {% elif ai_recommendations.status == 'unavailable' %}
+            <div class="ai-unavailable">
+              <h4>⚠️ AI Recommendations Unavailable</h4>
+              <p>{{ ai_recommendations.message }}</p>
+            </div>
+            {% elif ai_recommendations.status == 'error' %}
+            <div class="ai-error">
+              <h4>❌ AI Error</h4>
+              <p>{{ ai_recommendations.message }}</p>
+            </div>
+            {% endif %}
+          {% endif %}
+
+
+
+          {% else %}
+          <div class="result-header">
+            <div class="result-icon">⏳</div>
+            <div>
+              <h2>Ready for Analysis</h2>
+              <p>Upload an image to get started</p>
+            </div>
+          </div>
+          
+          <div style="text-align: center; padding: 40px 20px; opacity: 0.6;">
+            <div style="font-size: 64px; margin-bottom: 16px;">🖼️</div>
+            <p>Your analysis results will appear here</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const hiddenFileInput = document.getElementById('hiddenFileInput');
+    const previewSection = document.getElementById('previewSection');
+    const previewImage = document.getElementById('previewImage');
+    const fileDetails = document.getElementById('fileDetails');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Drag and drop functionality
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, preventDefaults, false);
+      document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+      dropzone.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+      dropzone.classList.remove('dragover');
+    }
+
+    dropzone.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      fileInput.files = files;
+      handleFileSelect(files[0]);
+    }
+
+    fileInput.addEventListener('change', function(e) {
+      handleFileSelect(e.target.files[0]);
+    });
+
+    function handleFileSelect(file) {
+      if (file && file.type.startsWith('image/')) {
+        // Copy file to hidden input for form submission
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        hiddenFileInput.files = dt.files;
+        
+        // Show preview
+        showPreview(file);
+        submitBtn.disabled = false;
+      } else if (file) {
+        alert('Please select a valid image file (PNG, JPG, JPEG)');
+        resetUpload();
+      }
+    }
+
+    function showPreview(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewImage.src = e.target.result;
+        const fileSize = (file.size / 1024 / 1024).toFixed(2);
+        fileDetails.innerHTML = `
+          <strong>${file.name}</strong><br>
+          Size: ${fileSize} MB | Type: ${file.type}
+        `;
+        previewSection.classList.add('show');
+        
+        // Hide dropzone or make it smaller
+        dropzone.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function changeFile() {
+      resetUpload();
+      fileInput.click();
+    }
+
+    function resetUpload() {
+      previewSection.classList.remove('show');
+      dropzone.style.display = 'flex';
+      fileInput.value = '';
+      hiddenFileInput.value = '';
+      submitBtn.disabled = true;
+      previewImage.src = '';
+      fileDetails.innerHTML = '';
+    }
+
+    // Form submission with loading state
+    uploadForm.addEventListener('submit', function(e) {
+      if (!hiddenFileInput.files[0]) {
+        e.preventDefault();
+        alert('Please select a file first.');
+        return;
+      }
+      
+      // Validate file size (10MB limit)
+      if (hiddenFileInput.files[0].size > 10 * 1024 * 1024) {
+        e.preventDefault();
+        alert('File size must be less than 10MB.');
+        return;
+      }
+      
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="loading-spinner"></span>Analyzing...';
+    });
+
+    // Smooth confidence bar animation
+    window.addEventListener('load', function() {
+      const confidenceFill = document.querySelector('.confidence-fill');
+      if (confidenceFill) {
+        const width = confidenceFill.style.width;
+        confidenceFill.style.width = '0%';
+        setTimeout(() => {
+          confidenceFill.style.width = width;
+        }, 500);
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DermaScan Pro Disease Detection loaded');
+    });
+  </script>
+</body>
+</html>

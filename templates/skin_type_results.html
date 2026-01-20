@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Skin Type Results - DermaScan Pro</title>
+  <style>
+    :root {
+      --bg: oklch(99% 0.01 210);
+      --fg: oklch(22% 0.03 240);
+      --card: oklch(99.5% 0.005 210);
+      --muted: oklch(96.5% 0.015 220);
+      --border: oklch(92% 0.01 220);
+      --primary: oklch(70% 0.12 210);
+      --primary-fg: oklch(99% 0.01 210);
+      --secondary: oklch(75% 0.12 150);
+      --accent: oklch(78% 0.14 85);
+      --success: oklch(75% 0.12 150);
+      --radius: 16px;
+      --shadow: 0 20px 60px rgba(0,0,0,0.08);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(17% 0.02 240);
+        --fg: oklch(98% 0.01 240);
+        --card: oklch(20% 0.02 240 / 0.9);
+        --muted: oklch(24% 0.02 240);
+        --border: color-mix(in oklab, white 12%, transparent);
+        --primary: oklch(78% 0.13 210);
+        --primary-fg: oklch(16% 0.02 240);
+        --shadow: 0 20px 60px rgba(0,0,0,0.3);
+      }
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(1400px 800px at 20% -10%, color-mix(in oklab, var(--success) 12%, transparent), transparent),
+        radial-gradient(1200px 600px at 90% 20%, color-mix(in oklab, var(--primary) 8%, transparent), transparent),
+        radial-gradient(800px 400px at 50% 100%, color-mix(in oklab, var(--accent) 6%, transparent), transparent),
+        var(--bg);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+    }
+
+    /* Header */
+    .header {
+      backdrop-filter: blur(20px);
+      background: color-mix(in oklab, var(--bg) 80%, transparent);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    
+    .logo-text {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 40px 0 80px;
+    }
+    
+    .results-header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: slideUp 0.8s ease;
+    }
+    
+    .celebration-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bounce 1s ease infinite alternate;
+    }
+    
+    .results-header h1 {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--success), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .results-header p {
+      font-size: 18px;
+      opacity: 0.8;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Results Grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 968px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Main Result Card */
+    .main-result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.6s ease 0.2s both;
+    }
+
+    .main-result-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--success), var(--primary), var(--accent));
+    }
+
+    .skin-type-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--success), var(--primary));
+      color: white;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .skin-type-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--fg);
+    }
+
+    .skin-type-description {
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+      opacity: 0.9;
+    }
+
+    .characteristics-list {
+      background: color-mix(in oklab, var(--success) 8%, transparent);
+      border: 1px solid color-mix(in oklab, var(--success) 25%, var(--border));
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .characteristics-list h3 {
+      color: var(--success);
+      margin-bottom: 16px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .characteristics-list ul {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .characteristics-list li {
+      padding: 8px 12px;
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      position: relative;
+      padding-left: 32px;
+    }
+
+    .characteristics-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 12px;
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    /* Recommendations Card */
+    .recommendations-card {
+      display: grid;
+      gap: 24px;
+    }
+
+    .recommendation-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      animation: slideUp 0.6s ease 0.4s both;
+    }
+
+    .recommendation-section h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ingredients-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .ingredient-tag {
+      background: color-mix(in oklab, var(--primary) 10%, transparent);
+      border: 1px solid color-mix(in oklab, var(--primary) 30%, var(--border));
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .ingredient-tag:hover {
+      background: color-mix(in oklab, var(--primary) 15%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .avoid-tag {
+      background: color-mix(in oklab, var(--accent) 10%, transparent);
+      border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--border));
+      color: color-mix(in oklab, var(--accent) 80%, var(--fg));
+    }
+
+    .avoid-tag:hover {
+      background: color-mix(in oklab, var(--accent) 15%, transparent);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 40px;
+      animation: slideUp 0.6s ease 0.6s both;
+    }
+
+    @media (max-width: 480px) {
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+
+    .btn {
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 25px 70px color-mix(in oklab, var(--primary) 30%, transparent);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--fg);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: color-mix(in oklab, var(--primary) 10%, var(--card));
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Share Results */
+    .share-section {
+      background: color-mix(in oklab, var(--accent) 5%, transparent);
+      border: 1px solid color-mix(in oklab, var(--accent) 20%, var(--border));
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 32px;
+      text-align: center;
+      animation: slideUp 0.6s ease 0.8s both;
+    }
+
+    .share-section h3 {
+      color: var(--accent);
+      margin-bottom: 16px;
+      font-size: 18px;
+    }
+
+    .share-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .share-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .share-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .twitter-btn {
+      background: #1DA1F2;
+      color: white;
+    }
+
+    .facebook-btn {
+      background: #4267B2;
+      color: white;
+    }
+
+    .copy-btn {
+      background: var(--muted);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    /* Tips Section */
+    .tips-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-top: 40px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      animation: slideUp 0.6s ease 1s both;
+    }
+
+    .tips-section h3 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .tip-card {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .tip-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px color-mix(in oklab, var(--primary) 15%, transparent);
+    }
+
+    .tip-card h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .tip-card p {
+      font-size: 14px;
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bounce {
+      from {
+        transform: translateY(0px);
+      }
+      to {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-result-card,
+      .recommendation-section,
+      .tips-section {
+        padding: 24px;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .share-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">
+          <div class="logo-icon">🩺</div>
+          <div class="logo-text">DermaScan Pro</div>
+        </a>
+        <div class="nav-links">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/disease-detection" class="nav-link">Disease Detection</a>
+          <a href="/skin-type-quiz" class="nav-link">Retake Quiz</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="results-header">
+        <div class="celebration-icon">🎉</div>
+        <h1>Your Skin Type Results</h1>
+        <p>Congratulations! We've analyzed your responses and created a personalized skin profile just for you.</p>
+      </div>
+
+      <div class="results-grid">
+        <div class="main-result-card">
+          <div class="skin-type-badge">{{ skin_type['name'] }}</div>
+          <h2 class="skin-type-title">{{ skin_type['name'] }}</h2>
+          <p class="skin-type-description">{{ skin_type['description'] }}</p>
+
+          <div class="characteristics-list">
+            <h3>🎯 Your Skin Characteristics</h3>
+            <ul>
+              {% for characteristic in skin_type['characteristics'] %}
+              <li>{{ characteristic }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="recommendations-card">
+          <div class="recommendation-section">
+            <h3>✨ Recommended Ingredients</h3>
+            <div class="ingredients-grid">
+              {% for ingredient in skin_type['ingredients'] %}
+              <div class="ingredient-tag">{{ ingredient }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="recommendation-section">
+            <h3>⚠️ Ingredients to Avoid</h3>
+            <div class="ingredients-grid">
+              {% for avoid in skin_type['avoid'] %}
+              <div class="ingredient-tag avoid-tag">{{ avoid }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <a href="/disease-detection" class="btn btn-primary">
+          🔍 Analyze Skin Condition
+        </a>
+        <a href="/skin-type-quiz" class="btn btn-secondary">
+          📋 Retake Assessment
+        </a>
+      </div>
+
+      <div class="share-section">
+        <h3>💫 Share Your Results</h3>
+        <p style="margin-bottom: 16px; opacity: 0.8;">Help others discover their skin type!</p>
+        <div class="share-buttons">
+          <a href="#" class="share-btn twitter-btn" onclick="shareToTwitter()">
+            🐦 Share on Twitter
+          </a>
+          <a href="#" class="share-btn facebook-btn" onclick="shareToFacebook()">
+            📘 Share on Facebook
+          </a>
+          <button class="share-btn copy-btn" onclick="copyResults()">
+            📋 Copy Results
+          </button>
+        </div>
+      </div>
+
+      <div class="tips-section">
+        <h3>💡 Personalized Skincare Tips</h3>
+        <div class="tips-grid">
+          <div class="tip-card">
+            <h4>🌅 Morning Routine</h4>
+            <p>Start with a gentle cleanser, apply {% if skin_type['ingredients'] %}{{ skin_type['ingredients'][0] }}{% else %}suitable active ingredients{% endif %}, and always finish with broad-spectrum SPF 30+.</p>
+          </div>
+          
+          <div class="tip-card">
+            <h4>🌙 Evening Routine</h4>
+            <p>Double cleanse, use targeted treatments with {% if skin_type['ingredients'] and skin_type['ingredients']|length > 1 %}{{ skin_type['ingredients'][1] }}{% else %}recommended ingredients{% endif %}, and apply a nourishing moisturizer.</p>
+          </div>
+          
+          <div class="tip-card">
+            <h4>🛍️ Product Selection</h4>
+            <p>Look for products labeled "suitable for {{ skin_type['name'].lower() }}" and always patch test new products before full application.</p>
+          </div>
+          
+          <div class="tip-card">
+            <h4>⚡ Quick Tips</h4>
+            <p>Stay hydrated, eat antioxidant-rich foods, get adequate sleep, and be consistent with your routine for best results.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 40px; padding: 20px; background: color-mix(in oklab, var(--accent) 5%, transparent); border-radius: 16px; border: 1px solid color-mix(in oklab, var(--accent) 20%, var(--border));">
+        <p style="font-size: 14px; opacity: 0.8;">
+          <strong>⚠️ Disclaimer:</strong> These results are based on your quiz responses and are for educational purposes only. 
+          For specific skin concerns or conditions, please consult with a qualified dermatologist or skincare professional.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function shareToTwitter() {
+      const text = `I just discovered my skin type is {{ skin_type['name'] }} using DermaScan Pro! 🎉 Get your personalized skin analysis at`;
+      const url = window.location.origin;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+    }
+
+    function shareToFacebook() {
+      const url = window.location.origin;
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+    }
+
+    function copyResults() {
+      const results = `My Skin Type: {{ skin_type['name'] }}
+
+Description: {{ skin_type['description'] }}
+
+Characteristics:
+{% for characteristic in skin_type['characteristics'] -%}
+- {{ characteristic }}
+{% endfor %}
+
+Recommended Ingredients:
+{% for ingredient in skin_type['ingredients'] -%}
+- {{ ingredient }}
+{% endfor %}
+
+Ingredients to Avoid:
+{% for avoid in skin_type['avoid'] -%}
+- {{ avoid }}
+{% endfor %}
+
+Get your skin analysis at: ${window.location.origin}`;
+
+      navigator.clipboard.writeText(results).then(() => {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '✅ Copied!';
+        btn.style.background = 'var(--success)';
+        btn.style.color = 'white';
+        
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      }).catch(() => {
+        const textArea = document.createElement('textarea');
+        textArea.value = results;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        alert('Results copied to clipboard!');
+      });
+    }
+
+    // Add interactive animations
+    document.addEventListener('DOMContentLoaded', function() {
+      const tags = document.querySelectorAll('.ingredient-tag');
+      tags.forEach(tag => {
+        tag.addEventListener('mouseenter', function() {
+          this.style.transform = 'translateY(-2px) scale(1.05)';
+        });
+        tag.addEventListener('mouseleave', function() {
+          this.style.transform = 'translateY(0) scale(1)';
+        });
+      });
+
+      const celebrationIcon = document.querySelector('.celebration-icon');
+      if (celebrationIcon) {
+        setInterval(() => {
+          celebrationIcon.style.transform = 'scale(1.1) rotate(5deg)';
+          setTimeout(() => {
+            celebrationIcon.style.transform = 'scale(1) rotate(0deg)';
+          }, 200);
+        }, 3000);
+      }
+    });
+  </script>
+</body>
+</html>
